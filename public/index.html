@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة المريض | نظام الإدارة المتكامل</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-card glass">
+            <div class="login-header">
+                <img id="loginLogo" src="" alt=""
+                    style="width: 64px; height: 64px; display: none; margin-bottom: 15px;">
+                <i id="loginIcon" class="fas fa-heartbeat logo-icon"></i>
+                <h2 id="loginSystemName">مديكال بلس</h2>
+                <p>يرجى تسجيل الدخول للمتابعة</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="loginUsername" placeholder="مثال: admin" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <div id="loginError" class="login-error" style="display: none;"></div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">دخول النظام</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <div class="app-layout" id="appLayout" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img id="sidebarLogo" src="" alt="" style="width: 32px; height: 32px; display: none;">
+                <i id="sidebarIcon" class="fas fa-heartbeat logo-icon"></i>
+                <span class="logo-text" id="sidebarSystemName">مديكال بلس</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" id="navAppointments">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>المواعيد</span>
+                </a>
+                <a href="#" class="nav-item" id="navPatients">
+                    <i class="fas fa-users"></i>
+                    <span>إدارة المرضى</span>
+                </a>
+                <a href="#" class="nav-item" id="navReminders">
+                    <i class="fas fa-bell"></i>
+                    <span>التذكيرات</span>
+                </a>
+                <a href="#" class="nav-item" id="navSettings">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="navLogout" style="margin-top: auto; color: #ef4444;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=0D8ABC&color=fff" alt="User">
+                    <div class="user-info">
+                        <p class="user-name">مسؤول النظام</p>
+                        <p class="user-role">مدير</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button id="sidebarToggle" class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="search-container" id="globalSearchContainer">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن مريض بالاسم، رقم الهوية، أو الهاتف...">
+                </div>
+                <div class="top-bar-actions">
+                    <button id="addPatientBtn" class="btn-primary" style="display: none;">
+                        <i class="fas fa-plus"></i>
+                        <span>إضافة مريض جديد</span>
+                    </button>
+                    <div class="notification-wrapper">
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge" style="display: none;"></span>
+                        </div>
+                        <!-- Notification Dropdown -->
+                        <div class="notifications-dropdown" id="notificationsDropdown">
+                            <div class="dropdown-header">
+                                <h3><i class="fas fa-bell"></i> التذكيرات الأخيرة</h3>
+                            </div>
+                            <div class="dropdown-list" id="dropdownNotificationsList">
+                                <div class="empty-state">لا توجد إشعارات جديدة</div>
+                            </div>
+                            <div class="dropdown-footer">
+                                <a href="#" id="viewAllNotifications">عرض جميع التذكيرات</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="content-wrapper">
+                <!-- Appointments View (Dashboard) -->
+                <div id="appointmentsView" class="view-section">
+                    <div class="page-header">
+                        <div>
+                            <h1>لوحة مواعيد المراجعة</h1>
+                            <p class="subtitle">تتبع مواعيد المرضى اليومية والقادمة في لمحة واحدة</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card appointments-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-calendar-check"></i> مواعيد اليوم</h3>
+                                <button class="btn-primary btn-sm" id="bookApptDashboardBtn">
+                                    <i class="fas fa-plus"></i> حجز موعد
+                                </button>
+                            </div>
+                            <div class="appointments-list" id="todayAppointments">
+                                <div class="empty-state">جاري تحميل المواعيد...</div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card stats-card-highlight">
+                            <div class="card-header">
+                                <h3><i class="fas fa-clock"></i> المواعيد القادمة</h3>
+                            </div>
+                            <div class="appointments-list" id="upcomingAppointments">
+                                <div class="empty-state">لا توجد مواعيد قادمة</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="patientsView" class="view-section" style="display: none;">
+                    <div class="page-header">
+                        <div>
+                            <h1>سجل المرضى الكامل</h1>
+                            <p class="subtitle">عرض وتعديل بيانات آلاف المرضى المسجلين في النظام</p>
+                        </div>
+                        <div class="action-buttons" style="display: flex; gap: 15px; align-items: center;">
+                            <div class="stat-card" style="min-width: 120px; padding: 10px 15px;">
+                                <span class="stat-value" id="totalPatients" style="font-size: 20px;">0</span>
+                                <span class="stat-label" style="font-size: 11px;">إجمالي المرضى</span>
+                            </div>
+                            <button id="exportPatientsBtn" class="btn-secondary">
+                                <i class="fas fa-file-excel"></i>
+                                <span>تصدير إكسل</span>
+                            </button>
+                            <button id="addPatientBtnMain" class="btn-primary">
+                                <i class="fas fa-plus"></i>
+                                <span>إضافة مريض جديد</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الملف</th>
+                                        <th>الاسم الكامل</th>
+                                        <th>العمر</th>
+                                        <th>السكن</th>
+                                        <th>رقم الهاتف</th>
+                                        <th>تاريخ التسجيل</th>
+                                        <th style="text-align: center;">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patientsTableBody">
+                                    <!-- Data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings View -->
+                <div id="settingsView" class="view-section" style="display: none;">
+                    <div class="page-header">
+                        <div>
+                            <h1>إعدادات النظام</h1>
+                            <p class="subtitle">تخصيص وإدارة إعدادات النظام والمستخدمين</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        <!-- System Customization -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-paint-brush"></i> تخصيص الواجهة</h3>
+                            </div>
+                            <div class="card-body" style="padding: 20px;">
+                                <form id="systemSettingsForm">
+                                    <div class="form-group">
+                                        <label>اسم النظام</label>
+                                        <div class="input-wrapper">
+                                            <i class="fas fa-heading"></i>
+                                            <input type="text" id="settingSystemName" name="systemName"
+                                                placeholder="مثال: مديكال بلس">
+                                        </div>
+                                    </div>
+                                    <div class="form-group" style="margin-top: 15px;">
+                                        <label>شعار النظام</label>
+                                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                                            <div class="input-wrapper">
+                                                <i class="fas fa-upload"></i>
+                                                <input type="file" id="logoUploadInput" accept="image/*"
+                                                    style="padding: 10px; cursor: pointer;">
+                                            </div>
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                <span style="font-size: 13px; color: var(--text-muted);">أو استخدم
+                                                    رابط:</span>
+                                                <div class="input-wrapper" style="flex: 1;">
+                                                    <i class="fas fa-link"></i>
+                                                    <input type="text" id="settingLogoUrl" name="logoUrl"
+                                                        placeholder="https://example.com/logo.png">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">يمكنك
+                                            تحميل صورة من جهازك أو وضع رابط لصورة مباشرة.</p>
+                                    </div>
+                                    <button type="submit" class="btn-primary" style="margin-top: 20px; width: 100%;">حفظ
+                                        إعدادات النظام</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Account Security -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-user-shield"></i> الأمان والحساب</h3>
+                            </div>
+                            <div class="card-body" style="padding: 20px;">
+                                <form id="accountSecurityForm">
+                                    <div class="form-group">
+                                        <label>اسم المستخدم الجديد</label>
+                                        <div class="input-wrapper">
+                                            <i class="fas fa-user"></i>
+                                            <input type="text" id="settingUsername" name="newUsername"
+                                                placeholder="تغيير اسم المستخدم">
+                                        </div>
+                                    </div>
+                                    <div class="form-group" style="margin-top: 15px;">
+                                        <label>كلمة المرور الجديدة</label>
+                                        <div class="input-wrapper">
+                                            <i class="fas fa-lock"></i>
+                                            <input type="password" id="settingPassword" name="newPassword"
+                                                placeholder="••••••••">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-primary"
+                                        style="margin-top: 20px; width: 100%;">تحديث بيانات الدخول</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reminders View -->
+                <div id="remindersView" class="view-section" style="display: none;">
+                    <div class="page-header">
+                        <div>
+                            <h1>التذكيرات والإشعارات</h1>
+                            <p class="subtitle">إدارة التذكيرات المجدولة وتذكيرات المواعيد التلقائية</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-plus-circle"></i> إضافة تذكير جديد</h3>
+                            </div>
+                            <div class="card-body" style="padding: 20px;">
+                                <button class="btn-secondary" style="width: 100%;" id="addReminderBtn">
+                                    <i class="fas fa-plus"></i> إضافة تذكير يدوي
+                                </button>
+                            </div>
+                        </div>
+                        <div class="dashboard-card stats-card-highlight">
+                            <div class="card-header">
+                                <h3><i class="fas fa-list-ul"></i> قائمة التذكيرات الحالية</h3>
+                            </div>
+                            <div class="reminders-list" id="remindersList" style="padding: 15px;">
+                                <div class="empty-state">لا توجد تذكيرات نشطة</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>إضافة تذكير جديد</h2>
+                <span class="close-modal" id="closeReminderModal">&times;</span>
+            </div>
+            <form id="reminderForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>نص التذكير</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-comment-alt"></i>
+                            <input type="text" id="reminderText" placeholder="مثال: مراجعة مخزون الأدوية" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancelReminderBtn">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ التذكير</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Enhanced Modal -->
+    <div id="patientModal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2 id="modalTitle">بيانات المريض</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <form id="patientForm" class="modern-form">
+                <input type="hidden" id="originalId">
+
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="name">الاسم الثلاثي <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="name" name="name" placeholder="الاسم الكامل" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">تاريخ الميلاد <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar"></i>
+                            <input type="date" id="dob" name="dob" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">السكن / المدينة <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" id="address" name="address" placeholder="مثال: غزة" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="phone">رقم الهاتف <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="phone" name="phone" placeholder="مثال: 0599000000" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-footer">
+                    <button type="button" class="btn-secondary" id="cancelBtn">إلغاء</button>
+                    <button type="submit" class="btn-primary">حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="apptModal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2 id="apptModalTitle">حجز موعد جديد</h2>
+                <span class="close-modal" id="closeApptModal">&times;</span>
+            </div>
+            <form id="apptForm">
+                <input type="hidden" id="apptPatientId" name="patientId">
+                <div class="modal-body">
+                    <!-- Section 1: Patient Selection -->
+                    <div class="modal-section">
+                        <h4 class="section-title"><i class="fas fa-user-circle"></i> اختيار المريض</h4>
+                        <div class="form-group">
+                            <div class="input-wrapper searchable-dropdown">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="apptPatientSearch"
+                                    placeholder="ابحث عن المريض بالاسم أو رقم الملف..." autocomplete="off">
+                                <div id="patientSearchResults" class="dropdown-results"></div>
+                            </div>
+                            <div id="apptPatientNameDisplayContainer" style="display: none; margin-top: 10px;">
+                                <div class="selected-patient-info">
+                                    <i class="fas fa-check-circle"></i>
+                                    <input type="text" id="apptPatientNameDisplay" readonly>
+                                    <button type="button" class="btn-sm btn-link" id="changePatientBtn">تغيير</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Appointment Details -->
+                    <div class="modal-section"
+                        style="margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--border);">
+                        <h4 class="section-title"><i class="fas fa-calendar-alt"></i> تفاصيل المراجعة</h4>
+                        <div class="form-row" style="display: flex; gap: 15px; margin-top: 15px;">
+                            <div class="form-group" style="flex: 1;">
+                                <label for="apptDate">تاريخ المراجعة <span class="required">*</span></label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <input type="date" id="apptDate" name="date" required>
+                                </div>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label for="apptTime">الوقت <span class="required">*</span></label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-clock"></i>
+                                    <input type="time" id="apptTime" name="time" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="apptNotes">ملاحظات الطبيب</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-edit"></i>
+                                <textarea id="apptNotes" name="notes" placeholder="اكتب أي ملاحظات إضافية هنا..."
+                                    style="width: 100%; border: none; outline: none; padding: 10px; font-family: inherit; resize: vertical; min-height: 80px;"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancelApptBtn">إلغاء</button>
+                    <button type="submit" class="btn-primary">تأكيد حجز الموعد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

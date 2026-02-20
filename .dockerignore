@@ -1,0 +1,8 @@
+node_modules/
+npm-debug.log
+*.xlsx
+settings.json
+.git
+.gitignore
+Dockerfile
+DEPLOYMENT.md
